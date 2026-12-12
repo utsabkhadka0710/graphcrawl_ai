@@ -34,7 +34,7 @@ async def fetch_html(url: str = "", crawl_timeout: int = 30, crawl_retry: int = 
     async with httpx.AsyncClient() as client:   
         for attempt in range(1, crawl_retry+1):
             try:
-                logger.info(f"Attempt to fetch HTML from '{url}'. | Attempt = {attempt}")
+                logger.info(f"Attempt to fetch HTML from given url. | Attempt = {attempt}")
 
                 response = await client.get(url=url, timeout=crawl_timeout, headers=headers, follow_redirects=True) 
                 response.raise_for_status()
@@ -51,7 +51,7 @@ async def fetch_html(url: str = "", crawl_timeout: int = 30, crawl_retry: int = 
                 status_code = e.response.status_code
                 if 500 <= status_code < 600:
                     if attempt==crawl_retry:
-                        logger.critical(f"Maximum retry '{attempt}/{crawl_retry}' reached!!!")
+                        logger.error(f"Maximum retry '{attempt}/{crawl_retry}' reached!!!")
                         raise HTTPStatusError(status_code=status_code, url=url)
                     logger.info(f"Received {status_code} from {url}! Retrying...")
                 else:
@@ -67,6 +67,6 @@ async def fetch_html(url: str = "", crawl_timeout: int = 30, crawl_retry: int = 
             except httpx.TimeoutException as e:
                 logger.warning(f"Attempt {attempt}/{crawl_retry} failed due to time out.")
                 if attempt==crawl_retry:
-                    logger.critical(f"Maximum retry '{attempt}/{crawl_retry}' reached!!!")
+                    logger.error(f"Maximum retry '{attempt}/{crawl_retry}' reached!!!")
                     raise RetryTimeoutError(url=url, attempt=attempt, max_retry=crawl_retry)
                 logger.info("Retrying...")
